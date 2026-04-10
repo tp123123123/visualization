@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全球表观温度距平可视化 | C-LAPT数据集</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌍 全球表观温度距平变化 (1850-2015)</h1>
+            <p class="subtitle">C-LAPT数据集 | 相对于1961-1990年气候平均值 | 交互式图表 - 支持拖拽缩放、点击查看详情</p>
+        </header>
+
+        <div class="control-panel">
+            <div class="control-group">
+                <label>📊 显示模式：</label>
+                <select id="viewMode">
+                    <option value="temperature">年温度距平</option>
+                    <option value="movingAvg">十年移动平均</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label>🎨 颜色主题：</label>
+                <select id="colorTheme">
+                    <option value="cool">冷色系</option>
+                    <option value="warm">暖色系</option>
+                    <option value="contrast">高对比度</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label>📅 截止年份：</label>
+                <input type="range" id="yearRange" min="1850" max="2015" value="2015" step="1">
+                <span id="rangeDisplay">1850 - 2015</span>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <div id="mainChart" style="width: 100%; height: 500px;"></div>
+        </div>
+
+        <div class="stats-panel">
+            <div class="stat-card">
+                <h3>📈 总体趋势</h3>
+                <p id="trend">加载中...</p>
+            </div>
+            <div class="stat-card">
+                <h3>🔥 最暖年份</h3>
+                <p id="warmestYear">加载中...</p>
+            </div>
+            <div class="stat-card">
+                <h3>❄️ 最冷年份</h3>
+                <p id="coldestYear">加载中...</p>
+            </div>
+            <div class="stat-card">
+                <h3>📊 平均距平</h3>
+                <p id="avgTemp">加载中...</p>
+            </div>
+        </div>
+
+        <div class="insights">
+            <h3>💡 关键发现</h3>
+            <ul>
+                <li>🌡️ 1850-2015年，全球表观温度距平上升了约 <strong>1.96°C</strong></li>
+                <li>🏆 最暖年份：<strong>2015年</strong>（距平 +1.528°C）</li>
+                <li>❄️ 最冷年份：<strong>1884年</strong>（距平 -0.799°C）</li>
+                <li>📈 1980年后升温速度明显加快</li>
+                <li>🖱️ <strong>提示：</strong> 可以拖拽图表进行缩放，双击恢复，点击数据点查看详情</li>
+            </ul>
+        </div>
+
+        <!-- 项目说明文档（默认展开，符合作业要求） -->
+        <div class="documentation">
+            <details open>
+                <summary>📖 项目说明文档（点击展开/收起）</summary>
+                
+                <!-- ========== 一、可视化方案旨在解答的问题 ========== -->
+                <h4> 一、可视化方案旨在解答的问题</h4>
+                <p>本可视化旨在回答以下三个核心问题：</p>
+                <ul>
+                    <li><strong>问题1：1850年以来，全球表观温度（体感温度）发生了怎样的变化？</strong><br>
+                    通过展示1850-2015年的温度距平时间序列，直观呈现166年间的总体升降趋势。</li>
+                    <li><strong>问题2：气候变暖趋势是否在加速？</strong><br>
+                    通过对比不同时期（如1880年前后、1940年前后、1980年前后）的升温速率，判断加速现象。</li>
+                    <li><strong>问题3：哪些时期温度异常显著？</strong><br>
+                    通过图表中的峰值和谷值，结合统计卡片，识别最暖和最冷的年份及时间段。</li>
+               
+                
+                <!-- ========== 二、设计决策依据 ========== -->
+                <h4> 二、设计决策依据</h4>
+                
+                <p><strong>2.1 图表类型选择</strong></p>
+                <p><strong>最终选择：折线图</strong>。温度变化是连续的时间序列数据，折线图最能突出长期趋势和变化速度。</p>
+                <p><strong>考虑过的替代方案：</strong></p>
+                <ul>
+                    <li><strong>柱状图：</strong> 适合比较离散年份，但166个年份时视觉拥挤，柱状条会重叠，长期趋势不明显</strong></li>
+                    <li><strong>散点图：</strong> 可展示数据分布和离群值，但难以观察时间顺序的连续性 </strong></li>
+                    <li><strong>面积图：</strong> 与折线图类似但强调累积量，温度数据无累积意义 </strong></li>
+                </ul>
+                
+                <p><strong>2.2 交互技术选择</strong></p>
+                <p><strong>最终选择：ECharts 5.4.0</strong>。利用其内置的 dataZoom（缩放刷选）、tooltip（悬停提示）、点击事件等交互组件，开发效率高。</p>
+                </ul>
+                
+                <p><strong>2.3 视觉编码选择</strong></p>
+                <ul>
+                    <li><strong>颜色编码：</strong> 采用蓝→红渐变，蓝色表示低于基准线的负距平（更冷），红色表示高于基准线的正距平（更暖），符合用户的直觉认知。</li>
+                    <li><strong>面积填充：</strong> 在折线下方添加半透明渐变面积，增强视觉冲击力，帮助用户感知变化的幅度。</li>
+                    <li><strong>标记点：</strong> 在全局最高点和最低点自动添加特殊标记（markPoint），突出极端年份。</li>
+                    <li><strong>基准线：</strong> 添加 y=0 的虚线，清晰标示1961-1990年基准期。</li>
+                </ul>
+                
+                <p><strong>2.4 数据表示选择</strong></p>
+                <p><strong>最终选择：温度距平值</strong>。温度距平值是衡量某一时段温度与“正常”水平偏差程度的指标。采用相对于1961-1990年气候平均值的距平值，非绝对温度。
+                </p>
+                <p><strong>考虑过的替代方案：绝对温度</strong>（如℃）。放弃原因：C-LAPT数据集原生提供距平值而非绝对温度；距平是气候科学的标准表示方法，能更清晰地展示偏离程度；绝对温度需要额外假设和转换，数据可靠性存疑。</p>
+                
+                <!-- ========== 三、外部资源引用 ========== -->
+                <h4>三、外部资源引用</h4>
+                
+                <p><strong>3.1 数据源</strong></p>
+                <ul>
+                    <li><strong>数据集名称：</strong> C-LAPT 全球表观温度数据集（China-Land Surface Air Temperature） 数据集链接：http://www.gwpu.net/h-nd-167.html </li> 
+                    <li><strong>变量名称：</strong> APT_global（全球年平均表观温度距平）</li>
+                    <li><strong>基准期：</strong> 1961-1990年气候平均值</li>
+                    <li><strong>时间范围：</strong> 1850-2015年</li>
+                    <li><strong>单位：</strong> 摄氏度（°C）</li>
+                    <li><strong>数据说明：</strong> 表观温度是综合考虑气温、湿度、风速等因素的体感温度指标</li>
+                </ul>
+                
+                <p><strong>3.2 技术库引用</strong></p>
+                <ul>
+                    <li><strong>ECharts 5.4.0：</strong> Apache 2.0许可证，来源：https://echarts.apache.org/</li>
+                    <li>用途：交互式图表渲染（折线图、数据缩放、工具提示、工具箱等）</li>
+                </ul>
+                
+             
+                <!-- ========== 四、开发流程概述 ========== -->
+                <h4> 四、开发流程概述</h4>
+                
+                <p><strong>4.1 开发耗时统计（总工时：约11小时）</strong></p>
+                <ul>
+                    <li><strong>数据收集与预处理：1小时</strong> - 获取C-LAPT数据、格式转换、数据完整性验证、移动平均预计算</li>
+                    <li><strong>界面设计与布局：2小时</strong> - HTML结构编写、CSS样式设计（渐变背景、卡片布局、响应式适配）</li>
+                    <li><strong>核心可视化实现：4小时</strong> - ECharts配置调试、坐标轴范围优化、颜色方案调优、移动平均算法实现</li>
+                    <li><strong>交互功能开发：1.5小时</strong> - 滑块筛选、统计卡片联动、点击事件、视图切换、颜色主题切换</li>
+                    <li><strong>测试与调试：1.5小时</strong> - 跨浏览器测试（Chrome/Firefox/Edge）、边界情况处理、性能优化</li>
+                    <li><strong>文档编写：1小时</strong> - 项目说明文档撰写</li>
+                </ul>
+                
+                <p><strong>4.2 耗时最多的环节（4小时）：核心可视化实现</strong></p>
+                <p>该环节耗时最多，具体包括：</p>
+                <ul>
+                    <li><strong>ECharts配置调试（2小时）：</strong> 坐标轴范围（X轴1850-2015，Y轴-1.0~1.8）、颜色方案（冷色系/暖色系/高对比度三种主题）、工具提示格式、面积渐变效果需要反复调整才能达到理想效果。</li>
+                    <li><strong>十年移动平均算法实现（1小时）：</strong> 需要在数据边界（前5年和后5年）正确处理计算逻辑，确保与原始数据时间对齐，经过多次测试才完成。</li>
+                    <li><strong>统计卡片实时联动（1小时）：</strong> 当用户通过滑块筛选年份范围时，四个统计卡片（趋势、最暖年份、最冷年份、平均距平）需要重新计算并更新，涉及数据过滤和聚合逻辑。</li>
+                </ul>
+                
+                <p><strong>4.3 开发过程评述</strong></p>
+                <p>整体开发较为顺利，ECharts丰富的内置交互功能（dataZoom、tooltip、toolbox）大幅减少了底层代码的编写量。</p>
+                <p><strong>做得好的地方：</strong> 数据与界面分离便于维护；响应式设计适配不同屏幕尺寸；交互反馈及时，用户体验流畅。</p>
+                <p><strong>可以改进的地方：</strong> 可添加多视图协调（如同时展示年和季节数据）；可添加更多引导性注释帮助新用户上手。</p>
+                
+           
+                
+               
+            </details>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
